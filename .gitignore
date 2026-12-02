@@ -1,0 +1,4 @@
+# Capturas de calibración y videos de prueba (pesados, locales)
+_diag/
+*.mp4
+*.bin

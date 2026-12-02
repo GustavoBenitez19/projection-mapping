@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projection mapping · prototipo</title>
+  <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body class="edit">
+  <div id="viewport">
+    <!-- Superficies proyectadas (cada una deformada con matrix3d) -->
+    <div id="stage"></div>
+    <!-- Capa de edición: contornos + esquinas -->
+    <svg id="outlines"></svg>
+    <div id="handles"></div>
+  </div>
+
+  <!-- Solo en la ventana del proyector, hasta que esté en pantalla completa -->
+  <div id="output-hint">Ventana del proyector · doble clic para pantalla completa</div>
+
+  <!-- Panel de control (solo en modo edición) -->
+  <aside id="panel">
+    <header>
+      <strong>Projection mapping</strong>
+      <span class="hint">E edición · H panel · ? ayuda</span>
+    </header>
+    <div class="output-box">
+      <button data-act="output" title="Abre una ventana solo con los paneles para el proyector; esta queda como control">📽 Abrir ventana del proyector</button>
+      <div id="output-status" class="hint"></div>
+    </div>
+    <div class="row">
+      <button data-act="add">+ Superficie</button>
+      <button data-act="cube">+ Cubo (3 caras)</button>
+    </div>
+    <div class="row">
+      <button data-act="grid" id="btn-grid">Grilla de calibración</button>
+      <button data-act="fullscreen">Pantalla completa</button>
+    </div>
+    <div class="row">
+      <button data-act="link" id="btn-link" title="Sí: las esquinas que coinciden se mueven juntas y se pegan al soltarlas cerca. No: cada panel se mueve solo. (Tecla U; Alt = separar solo esta vez)">Unir esquinas: Sí</button>
+    </div>
+    <div class="row">
+      <button data-act="export">Exportar</button>
+      <button data-act="import">Importar</button>
+      <button data-act="reset" class="danger">Borrar todo</button>
+    </div>
+    <details id="calib">
+      <summary>Calibración automática (webcam)</summary>
+      <p class="hint">Poné la cámara a 30–50 cm del proyector, hacia un costado, viendo todo el objeto. Cuanto más separada, mejor distingue las caras. Poca luz ambiente.</p>
+      <div class="row">
+        <select id="calib-cam"><option value="">Cámara predeterminada</option></select>
+        <button id="calib-cam-btn">Activar cámara</button>
+      </div>
+      <video id="calib-video" muted playsinline hidden></video>
+      <canvas id="calib-preview" hidden></canvas>
+      <label><input type="checkbox" id="calib-bg" checked> Ignorar el fondo (pared, mesa)</label>
+      <label><input type="checkbox" id="calib-replace" checked> Reemplazar las superficies actuales</label>
+      <div class="row">
+        <label>Franja mínima
+          <select id="calib-stripe">
+            <option value="8">8 px</option><option value="16" selected>16 px</option><option value="24">24 px</option>
+          </select>
+        </label>
+        <label>Espera <input type="number" id="calib-wait" value="300" min="0" step="50"> ms</label>
+      </div>
+      <div class="row">
+        <button id="calib-run" disabled>Calibrar (Esc cancela)</button>
+        <button id="calib-diag" disabled title="Descarga los cuadros que vio la cámara en la última calibración, para analizarlos">Guardar diagnóstico</button>
+      </div>
+      <div id="calib-status" class="hint"></div>
+    </details>
+    <ol id="list"></ol>
+    <input type="file" id="video-input" accept="video/*" hidden>
+    <input type="file" id="import-input" accept="application/json" hidden>
+  </aside>
+
+  <div id="help" hidden>
+    <h2>Atajos</h2>
+    <dl>
+      <dt>E</dt><dd>Entrar/salir del modo edición (fuera de edición no se ve nada más que el contenido)</dd>
+      <dt>F</dt><dd>Pantalla completa (primero arrastrá la ventana al proyector)</dd>
+      <dt>H</dt><dd>Ocultar/mostrar el panel</dd>
+      <dt>N</dt><dd>Nueva superficie</dd>
+      <dt>K</dt><dd>Agregar un cubo (3 caras visibles)</dd>
+      <dt>Tab</dt><dd>Seleccionar la siguiente superficie</dd>
+      <dt>1–4</dt><dd>Seleccionar esquina (↖ ↗ ↘ ↙)</dd>
+      <dt>Flechas</dt><dd>Mover la esquina 1 px (Shift: 10 px). Sin esquina elegida mueve la superficie y las que están pegadas a ella</dd>
+      <dt>Alt</dt><dd>Mantenido al arrastrar o con las flechas: mover solo esa esquina/superficie, sin las vinculadas</dd>
+      <dt>C / Shift+C</dt><dd>Contenido siguiente / anterior</dd>
+      <dt>U</dt><dd>Unir esquinas sí/no. Con "No" cada panel se mueve solo y nada se pega</dd>
+      <dt>G</dt><dd>Grilla de calibración en todas las superficies</dd>
+      <dt>B</dt><dd>Blackout (todo negro)</dd>
+      <dt>Supr</dt><dd>Borrar la superficie seleccionada</dd>
+    </dl>
+    <p>Arrastrá las esquinas con el mouse; arrastrá el interior para mover la superficie entera (junto con las caras pegadas, como un cubo). Las esquinas que coinciden se mueven juntas (anillo blanco), y al soltar una esquina cerca de otra se pega sola. Todo se guarda solo en este navegador.</p>
+    <p class="hint">Tecla ? o Esc para cerrar.</p>
+  </div>
+
+  <!-- Patrones de luz estructurada durante la calibración -->
+  <canvas id="calib-pattern"></canvas>
+
+  <script src="app.js?v=9"></script>
+  <script src="calib.js?v=9"></script>
+</body>
+</html>
